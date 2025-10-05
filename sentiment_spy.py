@@ -1,0 +1,85 @@
+
+
+# AIEPCM1L2 - How AI Works: Activity 1 - Sentiment Spy
+# ----------------------------------------------------
+# Author: Ruhi
+# Instructor: Asha Sharma
+# Description: Analyze text sentiment (Positive, Negative, Neutral) using TextBlob
+
+import colorama
+from colorama import Fore, Style
+from textblob import TextBlob
+
+# Initialize Colorama
+colorama.init(autoreset=True)
+
+# Greeting message
+print(f"{Fore.CYAN}👋🎉 Welcome to Sentiment Spy! 🕵️{Style.RESET_ALL}")
+
+# Ask for user name
+user_name = input(
+    f"{Fore.MAGENTA}Please enter your name: {Style.RESET_ALL} ").strip()
+if not user_name:
+    user_name = "Mystery Agent"
+
+# Conversation history
+conversation_history = []
+
+# Instructions
+print(f"\n{Fore.CYAN}Hello, Agent {user_name}!")
+print(f"Type a sentence and I’ll analyze its sentiment using TextBlob. 🔍")
+print(f"Type {Fore.YELLOW}'reset'{Fore.CYAN}, {Fore.YELLOW}'history'{Fore.CYAN}, or {Fore.YELLOW}'exit'{Fore.CYAN} to quit.{Style.RESET_ALL}\n")
+
+# Main program loop
+while True:
+    user_input = input(f"{Fore.GREEN}>> {Style.RESET_ALL}").strip()
+
+    # Empty input handling
+    if not user_input:
+        print(f"{Fore.RED}Please enter some text or a valid command.{Style.RESET_ALL}")
+        continue
+
+    # Exit command
+    if user_input.lower() == "exit":
+        print(
+            f"\n{Fore.BLUE}🚪 Exiting Sentiment Spy. Farewell, Agent {user_name}! 🏁{Style.RESET_ALL}")
+        break
+
+    # Reset command
+    elif user_input.lower() == "reset":
+        conversation_history.clear()
+        print(f"{Fore.CYAN}🎉 All conversation history cleared!{Style.RESET_ALL}")
+        continue
+
+    # History command
+    elif user_input.lower() == "history":
+        if not conversation_history:
+            print(f"{Fore.YELLOW}No conversation history yet.{Style.RESET_ALL}")
+        else:
+            print(f"{Fore.CYAN}📜 Conversation History:{Style.RESET_ALL}")
+            for idx, (text, polarity, sentiment_type) in enumerate(conversation_history, start=1):
+                if sentiment_type == "Positive":
+                    color, emoji = Fore.GREEN, "😊"
+                elif sentiment_type == "Negative":
+                    color, emoji = Fore.RED, "😢"
+                else:
+                    color, emoji = Fore.YELLOW, "😐"
+                print(
+                    f"{idx}. {color}{emoji} {text} (Polarity: {polarity:.2f}, {sentiment_type}){Style.RESET_ALL}")
+        continue
+
+    # Sentiment analysis
+    polarity = TextBlob(user_input).sentiment.polarity
+
+    if polarity > 0.25:
+        sentiment_type, color, emoji = "Positive", Fore.GREEN, "😊"
+    elif polarity < -0.25:
+        sentiment_type, color, emoji = "Negative", Fore.RED, "😢"
+    else:
+        sentiment_type, color, emoji = "Neutral", Fore.YELLOW, "😐"
+
+    # Store in conversation history
+    conversation_history.append((user_input, polarity, sentiment_type))
+
+    # Display result
+    print(f"{color}{emoji} {sentiment_type} (Polarity: {polarity:.2f}){Style.RESET_ALL}")
